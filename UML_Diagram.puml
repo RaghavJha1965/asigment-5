@@ -1,0 +1,107 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+
+title Multimodal Input Design Pattern\nAutonomous Driving System
+
+package "Sensor Data Structures" {
+    class CameraData <<struct>> {
+        + ObjectType object
+        --
+        ObjectType values:
+        none, vehicle, pedestrian,
+        bicycle, stopLight, speedLimit
+    }
+    
+    class LidarData <<struct>> {
+        + ObjectType object
+        --
+        ObjectType values:
+        roadCurvature,
+        smallObstruction,
+        largeObstruction
+    }
+    
+    class GPSData <<struct>> {
+        + double curr_longitude
+        + double curr_latitude
+        + double dest_longitude
+        + double dest_latitude
+    }
+}
+
+package "Multimodal Processing Modules" {
+    class PerceptionModule {
+        - int timer
+        - int MAX_TIME
+        --
+        + processCameraData(CameraData)
+        + processLidarData(LidarData)
+        + processGPSData(GPSData, double, double)
+        + incrementTime()
+    }
+    
+    class PlanningModule {
+        + planRoute(GPSData) double
+        + updateRoute(double, LidarData, CameraData) double
+        + calculateDistance(GPSData) double
+    }
+    
+    class ControlModule {
+        - GPSData gpsData
+        - PerceptionModule perceptionModule
+        - PlanningModule planningModule
+        - double currentSpeed
+        - double currentDirection
+        --
+        + initializeGPS(double, double, double, double)
+        + adjustSpeedAndDirection()
+        - adjustSpeedFromCamera(CameraData)
+        + getGPSData() GPSData
+        + getDistanceToDestination() double
+        + getCurrentDirection() double
+        + isWithinDestination() bool
+    }
+}
+
+class AutonomousDrivingSystem {
+    - ControlModule controlModule
+    - int MAX_HOURS
+    --
+    + initGpsData(double, double, double, double)
+    + runSimulation()
+}
+
+' Relationships - Multimodal Input Pattern
+PerceptionModule ..> CameraData : processes
+PerceptionModule ..> LidarData : processes
+PerceptionModule ..> GPSData : processes
+
+ControlModule *-- PerceptionModule : contains
+ControlModule *-- PlanningModule : contains
+ControlModule *-- GPSData : contains
+ControlModule ..> CameraData : uses
+ControlModule ..> LidarData : uses
+
+PlanningModule ..> GPSData : uses
+PlanningModule ..> LidarData : uses
+PlanningModule ..> CameraData : uses
+
+AutonomousDrivingSystem *-- ControlModule : contains
+
+note right of PerceptionModule
+  **Multimodal Input Pattern**
+  Processes multiple sensor
+  modalities (Camera, LIDAR, GPS)
+  to extract meaningful information
+end note
+
+note right of ControlModule
+  **Coordinates multimodal inputs:**
+  1. Receives processed sensor data
+  2. Plans route based on GPS
+  3. Updates route based on obstacles
+  4. Adjusts speed/direction
+end note
+
+@enduml

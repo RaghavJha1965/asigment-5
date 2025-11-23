@@ -1,0 +1,21 @@
+# Compiled executables
+AutoDrivingSystem
+*.exe
+*.out
+
+# Temporary files
+*.png
+*.jpg
+*.jpeg
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+

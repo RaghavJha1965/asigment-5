@@ -1,0 +1,117 @@
+UML DIAGRAM - MULTIMODAL INPUT DESIGN PATTERN
+==============================================
+
+AUTONOMOUS DRIVING SYSTEM
+
+This diagram shows the Multimodal Input Design Pattern implementation.
+
+CLASSES AND STRUCTURES:
+------------------------
+
+1. Sensor Data Structures (Package):
+   - CameraData (struct)
+     * ObjectType object (enum: none, vehicle, pedestrian, bicycle, stopLight, speedLimit)
+   
+   - LidarData (struct)
+     * ObjectType object (enum: roadCurvature, smallObstruction, largeObstruction)
+   
+   - GPSData (struct)
+     * double curr_longitude
+     * double curr_latitude
+     * double dest_longitude
+     * double dest_latitude
+
+2. Multimodal Processing Modules (Package):
+   
+   - PerceptionModule (class)
+     Attributes:
+       - int timer
+       - const int MAX_TIME
+     Methods:
+       + processCameraData(CameraData&)
+       + processLidarData(LidarData&)
+       + processGPSData(GPSData&, double speed, double direction)
+       + incrementTime()
+   
+   - PlanningModule (class)
+     Methods:
+       + planRoute(const GPSData&): double
+       + updateRoute(double, const LidarData&, const CameraData&): double
+       + calculateDistance(const GPSData&): double
+   
+   - ControlModule (class)
+     Attributes:
+       - GPSData gpsData
+       - PerceptionModule perceptionModule
+       - PlanningModule planningModule
+       - double currentSpeed
+       - double currentDirection
+     Methods:
+       + initializeGPS(double, double, double, double)
+       + adjustSpeedAndDirection()
+       - adjustSpeedFromCamera(const CameraData&)
+       + getGPSData(): GPSData&
+       + getDistanceToDestination(): double
+       + getCurrentDirection(): double
+       + isWithinDestination(): bool
+
+3. AutonomousDrivingSystem (class)
+   Attributes:
+     - ControlModule controlModule
+     - const int MAX_HOURS
+   Methods:
+     + initGpsData(double, double, double, double)
+     + runSimulation()
+
+RELATIONSHIPS:
+--------------
+- PerceptionModule processes CameraData (dependency)
+- PerceptionModule processes LidarData (dependency)
+- PerceptionModule processes GPSData (dependency)
+
+- ControlModule contains PerceptionModule (composition)
+- ControlModule contains PlanningModule (composition)
+- ControlModule contains GPSData (composition)
+- ControlModule uses CameraData (dependency)
+- ControlModule uses LidarData (dependency)
+
+- PlanningModule uses GPSData (dependency)
+- PlanningModule uses LidarData (dependency)
+- PlanningModule uses CameraData (dependency)
+
+- AutonomousDrivingSystem contains ControlModule (composition)
+
+DATA FLOW (Multimodal Input Pattern):
+-------------------------------------
+1. Multiple sensors provide different data modalities:
+   Camera → CameraData
+   LIDAR → LidarData
+   GPS → GPSData
+
+2. PerceptionModule processes all three sensor data types:
+   - Extracts features/objects from each modality
+   - Updates GPS position based on speed and direction
+
+3. PlanningModule uses processed data to:
+   - Plan route based on GPS coordinates
+   - Update route based on obstacles (LIDAR) and context (Camera)
+
+4. ControlModule coordinates:
+   - Receives processed multimodal data from PerceptionModule
+   - Plans and updates route through PlanningModule
+   - Adjusts speed (from Camera) and direction (from LIDAR)
+   - Updates vehicle position
+
+5. AutonomousDrivingSystem orchestrates the entire system:
+   - Initializes GPS data
+   - Runs simulation loop
+   - Stops when destination reached
+
+KEY PATTERN CHARACTERISTICS:
+----------------------------
+✓ Multiple input modalities (Camera, LIDAR, GPS)
+✓ Unified processing through PerceptionModule
+✓ Coordinated decision-making in ControlModule
+✓ Separate concerns: Perception, Planning, Control
+✓ Data flows from sensors → perception → planning → control
+
